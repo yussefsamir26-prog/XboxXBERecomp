@@ -1,0 +1,46 @@
+# XDK 4134 library data layouts the runtime reads or writes.
+# Dead or Alive 3 (Japan disc, sha256 469cb086...): every library stamped 4134.
+# Each value below was read from this XBE. "image" means the instruction in the
+# game's own library code that proves it, as it appears in the disassembly of this
+# exact file (doa3-recomp/doa3/tools/disasm/output/asm/D3D.asm); "doa3-re" means a
+# per-build value published by NoRain211/doa3-re that agrees with the image.
+[layout]
+# D3D8 CDevice, the static device object at 0x001EB3A0 that D3D__pDevice points at
+CDevice_Push          = 0x0     # image: SetTexture 0x001DD6C2 compares [edi] with [edi+4], MakeSpace refills it
+CDevice_PushThreshold = 0x4     # image: same compare, and the reservation helpers
+CDevice_Flags         = 0x8     # image: Swap 0x001E14E5 reads [esi+8] and tests ah,0x40 (bit 0x4000)
+CDevice_BaseVertex    = 0x1C    # doa3-re: D3DDevice_SetIndices stores BaseVertexIndex there
+CDevice_Time          = 0x30    # image: SetTexture 0x001DD693 stamps [edi+0x30] into the texture's block
+CDevice_PixelShader   = 0x370   # doa3-re: the device's current pixel shader
+CDevice_VertexShader  = 0x380   # image: SetVertexShader 0x001E0321 loads the shader object from [esi+0x380], handle at +4
+CDevice_IndexBuffer   = 0x38C   # image: SetIndices 0x001DD8AA reads the old one at [esi+0x38c]
+CDevice_SuperSampleX  = 0x44C   # image: the frame-buffer init 0x001DCBB7 passes [esi+0x44c] to 0x001E3F70, which fills X and Y
+CDevice_SuperSampleY  = 0x450   # image: the same call fills +0x450
+CDevice_BackBufferScale = 0x454 # image: the frame-buffer init 0x001DCD54 stores the X scale, 0x001DCD44 the Y scale at +4
+CDevice_Transforms    = 0x750   # doa3-re: D3DDevice_SetTransform, transform n at +0x750 + n * 64
+CDevice_Viewport      = 0x9D0   # doa3-re: D3DDevice_SetViewport 0x001DD240; X, Y, Width, Height, MinZ, MaxZ
+CDevice_Textures      = 0xA78   # image: SetTexture 0x001DD680 loads [edi + stage*4 + 0xa78] and stores the new one
+CDevice_Palettes      = 0xA88   # image: SetPalette 0x001DD7FD loads [esi + stage*4 + 0xa88]
+CDevice_RenderTarget  = 0x2070  # image: SetRenderTarget 0x001DC8F6, SetViewport 0x001DD24A
+CDevice_Depth         = 0x2074  # image: SetRenderTarget 0x001DCBA9 stores the depth surface right after the target
+CDevice_FrontBuffer   = 0x2080  # image: GetBackBuffer 0x001DCE2D returns [ecx + 1*4 + 0x207c] for index -1
+CDevice_BackBuffer    = 0x2084  # image: GetBackBuffer 0x001DCE2D returns [ecx + 2*4 + 0x207c] for index 0
+CDevice_SwapCount     = 0x2ABC  # image: Swap 0x001E14F9 reads [esi+0x2abc], 0x001E1516 increments it
+CDevice_Size          = 0x2AE0  # derived: the device object starts at 0x001EB3A0 and D3D__pDevice sits at 0x001EDE80
+CDevice_ZScale        = 0x2ADC  # no field of its own in this build; the runtime writes it once at CreateDevice and this build never reads it
+DirtyFlags_Texture    = 0x4800  # image: SetTexture 0x001DD6F5 ors 0x4800 into D3D__DirtyFlags 0x001EAD68
+TextureState_Stage    = 32      # image: SetTextureStageStateNotInline 0x001DE80B shifts the stage by 5, table at 0x001EAD70
+# D3D8 streams: g_Stream[16] at 0x001EB1B8, 12 bytes each
+Stream_Size           = 12      # image: SetStreamSource indexes the table by n * 12
+Stream_Stride         = 0x0     # image: stride at +0
+Stream_Buffer         = 0x8     # image: vertex buffer at +8
+# XAPI XPP device type record, at 0x00210800
+XPP_Current           = 0x0     # image: XGetDevices 0x00211588 reads [edx] and returns it
+XPP_Changed           = 0x4     # image: XGetDevices 0x0021158A clears [edx+4]; XGetDeviceChanges tests it
+XPP_Previous          = 0x8     # image: XGetDevices 0x00211590 copies Current into [edx+8]
+# TODO: this build's DSOUND (3936) has no CDirectSoundStream at all, so the two
+# vtable keys and the three effects-image keys have no proven values yet. They are
+# only required when a stream or an effects image is used, which comes after the
+# first frame.
+# CDirectSoundStream_Vtable, CDirectSoundStream_Vtable2, EffectsImage_Skip0,
+# EffectsImage_Skip1, EffectsImage_Desc
