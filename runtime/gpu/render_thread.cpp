@@ -281,7 +281,11 @@ private:
 
     // the first renderer in order that starts, skip aside, and none an extension rules out; the settings keep it
     bool StartOther(app::Renderer skip) {
+#ifdef XBE_RENDERER_D3D11_ONLY
+        for (app::Renderer r : {app::Renderer::D3D11}) {
+#else
         for (app::Renderer r : {app::Renderer::D3D12, app::Renderer::D3D11, app::Renderer::Vulkan}) {
+#endif
             if (r == skip || Renderer(r) != r) continue;
             inner_.reset();
             inner_ = CreateRenderer(r);
@@ -594,7 +598,11 @@ private:
 }  // namespace
 
 std::unique_ptr<Backend> CreateThreadedBackend(std::unique_ptr<Backend> inner) {
+#ifdef XBE_RENDERER_D3D11_ONLY
+    return std::make_unique<Threaded>(std::move(inner), false, app::Renderer::D3D11);
+#else
     return std::make_unique<Threaded>(std::move(inner), false, app::Renderer::D3D12);
+#endif
 }
 
 std::unique_ptr<Backend> CreateThreadedBackend(std::unique_ptr<Backend> inner, app::Renderer renderer) {

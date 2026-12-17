@@ -838,17 +838,32 @@ void WriteBmp(const CaptureLog& cap, const char* name, const std::vector<uint8_t
     fclose(f);
 }
 
-app::Renderer Renderer(app::Renderer setting) { return g_extension ? app::Renderer::D3D12 : setting; }
+app::Renderer Renderer(app::Renderer setting) {
+#ifdef XBE_RENDERER_D3D11_ONLY
+    (void)setting;
+    return app::Renderer::D3D11;
+#else
+    return g_extension ? app::Renderer::D3D12 : setting;
+#endif
+}
 
 std::unique_ptr<Backend> CreateRenderer(app::Renderer setting) {
+#ifdef XBE_RENDERER_D3D11_ONLY
+    (void)setting;
+    return CreateD3D11Backend();
+#else
     switch (Renderer(setting)) {
         case app::Renderer::D3D11: return CreateD3D11Backend();
         case app::Renderer::Vulkan: return CreateVulkanBackend();
         default: return CreateBackend();
     }
+#endif
 }
 
 bool D3D12Supported() {
+#ifdef XBE_RENDERER_D3D11_ONLY
+    return false;
+#else
     Microsoft::WRL::ComPtr<IDXGIFactory6> f6;
     Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
     if (FAILED(CreateDXGIFactory2(0, IID_PPV_ARGS(&f6)))) return false;
@@ -860,6 +875,7 @@ bool D3D12Supported() {
     if (ad.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) return false;
     // no device out: the runtime only checks
     return SUCCEEDED(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, __uuidof(ID3D12Device), nullptr));
+#endif
 }
 
 // the output showing monitor mon, false when no adapter has it
