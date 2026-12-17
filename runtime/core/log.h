@@ -15,11 +15,13 @@ void Write(Level lv, const char* fmt, ...) __attribute__((format(printf, 2, 3)))
 void Flush();
 const std::string& Path();
 
+// a release build keeps quiet unless --verbose is given, a debug build is verbose from the start
 #ifdef NDEBUG
-inline constexpr bool kVerbose = false;
+inline bool kVerbose = false;
 #else
-inline constexpr bool kVerbose = true;
+inline bool kVerbose = true;
 #endif
+inline void SetVerbose(bool on) { kVerbose = on; }
 
 }  // namespace logx
 
