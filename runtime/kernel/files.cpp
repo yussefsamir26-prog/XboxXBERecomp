@@ -190,6 +190,8 @@ void MountDefaults(const std::string& game_dir, const std::string& data_dir) {
     std::lock_guard<std::mutex> lock(g_links_lock);
     fs::path d = data_dir;
     g_devices[kCdRom] = game_dir;
+    // partition 0 is the cache region a title fills through the kernel; Dead or Alive 3 opens it before its first frame
+    g_devices["\\DEVICE\\HARDDISK0\\PARTITION0"] = d / "P0";
     g_devices["\\DEVICE\\HARDDISK0\\PARTITION1"] = d / "E";
     g_devices["\\DEVICE\\HARDDISK0\\PARTITION2"] = d / "C";
     g_devices["\\DEVICE\\HARDDISK0\\PARTITION3"] = d / "X";
